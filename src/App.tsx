@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { History, Keyboard, Moon, Sun, X } from 'lucide-react';
 import { DisplayScreen } from './components/DisplayScreen';
+import { Game2048 } from './components/Game2048';
 import { HistoryItem, HistoryPanel } from './components/HistoryPanel';
 import { Keypad } from './components/Keypad';
 import { AngleUnit, evaluateExpression } from './utils/calculatorEngine';
@@ -28,6 +29,7 @@ function getLastNumberSegment(expr: string): { start: number; value: string } {
 }
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<'calculator' | 'game'>('game');
   const [expression, setExpression] = useState<string>('');
   const [mainDisplay, setMainDisplay] = useState<string>('0');
   const [error, setError] = useState<string | null>(null);
@@ -494,8 +496,9 @@ export default function App() {
     setMobileHistoryOpen(false);
   }, []);
 
-  // Full keyboard support
+  // Full keyboard support (scoped to calculator view)
   useEffect(() => {
+    if (activeTab !== 'calculator') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
@@ -561,37 +564,66 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [flashKey, handleAppend, handleBackspace, handleClearAll, handleEvaluate]);
+  }, [activeTab, flashKey, handleAppend, handleBackspace, handleClearAll, handleEvaluate]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0b0e14] text-slate-900 dark:text-slate-100">
       {/* Top Bar — 3-zone clean contract */}
       <header className="border-b border-slate-200 dark:border-slate-800/90 bg-white/80 dark:bg-[#0e121a]/80 backdrop-blur-sm">
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1180px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0">
             Kalkulyator
           </span>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <nav className="flex items-center gap-6 text-sm font-medium" aria-label="Asosiy bo‘limlar">
             <button
               type="button"
-              onClick={() => setShowShortcuts((s) => !s)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 whitespace-nowrap shrink-0 cursor-pointer"
-              aria-expanded={showShortcuts}
+              onClick={() => setActiveTab('calculator')}
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                activeTab === 'calculator'
+                  ? 'border-amber-500 text-slate-900 dark:text-slate-50 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`}
             >
-              <Keyboard className="w-3.5 h-3.5" />
-              <span>Klaviatura</span>
+              Kalkulyator
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('game')}
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                activeTab === 'game'
+                  ? 'border-amber-500 text-slate-900 dark:text-slate-50 font-semibold'
+                  : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`}
+            >
+              2048 O‘yini
+            </button>
+          </nav>
 
-            <button
-              type="button"
-              onClick={() => setMobileHistoryOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 whitespace-nowrap shrink-0 cursor-pointer"
-              aria-label="Hisoblash tarixini ochish"
-            >
-              <History className="w-3.5 h-3.5" />
-              <span>Tarix{history.length > 0 ? ` (${history.length})` : ''}</span>
-            </button>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {activeTab === 'calculator' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowShortcuts((s) => !s)}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 whitespace-nowrap shrink-0 cursor-pointer"
+                  aria-expanded={showShortcuts}
+                >
+                  <Keyboard className="w-3.5 h-3.5" />
+                  <span>Klaviatura</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileHistoryOpen(true)}
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 whitespace-nowrap shrink-0 cursor-pointer"
+                  aria-label="Hisoblash tarixini ochish"
+                >
+                  <History className="w-3.5 h-3.5" />
+                  <span>Tarix{history.length > 0 ? ` (${history.length})` : ''}</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
@@ -608,6 +640,10 @@ export default function App() {
 
       {/* Main Workspace */}
       <main className="flex-1 w-full max-w-[1180px] mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6">
+        {activeTab === 'game' ? (
+          <Game2048 />
+        ) : (
+          <>
         {/* Workspace Toolbar: Mode Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div
@@ -711,10 +747,12 @@ export default function App() {
             />
           </div>
         </div>
+          </>
+        )}
       </main>
 
       {/* Mobile History Drawer */}
-      {mobileHistoryOpen && (
+      {activeTab === 'calculator' && mobileHistoryOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden flex justify-end bg-slate-950/50 backdrop-blur-[2px]"
           role="dialog"

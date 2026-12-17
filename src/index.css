@@ -56,3 +56,34 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@keyframes tile-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tile-merge {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-tile-pop {
+  animation: tile-pop 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tile-merge {
+  animation: tile-merge 170ms cubic-bezier(0.16, 1, 0.3, 1);
+}

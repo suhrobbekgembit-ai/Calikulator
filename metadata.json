@@ -1,0 +1,6 @@
+{
+  "name": "Kalkulyator",
+  "description": "Aniq va qulay oddiy hamda ilmiy kalkulyator",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
